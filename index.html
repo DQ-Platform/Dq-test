@@ -686,6 +686,7 @@ textarea,input,select{user-select:text;-webkit-user-select:text}
                     <select id="aq-c"><option value="">Seçin...</option><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option><option value="4">E</option></select>
                     <label class="aq-chk"><input type="checkbox" id="aq-open"> Açıq sual (2 bal)</label>
                     <button class="btn" style="padding:10px 14px;font-size:14px" onclick="addCustomQ()">+ Sualı əlavə et</button>
+<p><a href="pro-add.html" target="_blank">✨ Pro Add (PDF-dən sual)</a></p><label>Pro Add JSON faylını idxal et <input type="file" accept=".json" onchange="importProAdd(this)"></label>
                 </div>
                 <h4 style="text-align:left;margin:16px 0 8px">Əlavə olunmuş suallar (<span id="aq-cnt">0</span>)</h4>
                 <div id="aq-list" style="overflow-x:auto"></div>
@@ -1989,6 +1990,21 @@ function en(){if(t){clearTimeout(t);t=null}}
 ['touchend','touchcancel','mouseup','mouseleave','touchmove'].forEach(function(n){g.addEventListener(n,en,{passive:true})});
 g.addEventListener('contextmenu',function(e){e.preventDefault()});
 })();
+</script>
+<script>
+async function importProAdd(inp){const f=inp.files[0];inp.value='';if(!f)return;
+ try{let j=JSON.parse(await f.text());j=Array.isArray(j)?j:(j.questions||[]);
+  const img=u=>/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(u||'')?'<br><img src="'+u+'" style="max-width:100%">':'';
+  const html=(t,u)=>escq(t||'').replace(/\n/g,'<br>')+img(u),l=qLocal(),seen=new Set(l.map(x=>x.subject+'|'+x.question));
+  let id=Math.max(100,...l.map(x=>x.id),...allQuestions.map(x=>x.id)),add=0,skip=0;
+  for(const x of j){const c='ABCDE'.indexOf(x.correct),o=(x.options||[]).map(v=>html(v.text,v.img)),q=html(x.text,x.textImg);
+   if(x.type==='open'||!q||o.length<2||o.some(v=>!v)||String(x.correct).length!==1||c<0||c>=o.length||!['Azərbaycan dili','Qanunvericilik','İnformatika','Məntiq'].includes(x.subject)||seen.has(x.subject+'|'+q)){skip++;continue}
+   const n={id:++id,subject:x.subject,question:q,options:o,correct:c,open:false};
+   if(ON())await db('questions/q'+n.id,'PUT',n);
+   l.push(n);seen.add(n.subject+'|'+q);localStorage.setItem(QK,JSON.stringify(l));add++}
+  applyCustom(l);renderCustomQ();
+  alert(add+' sual əlavə edildi, '+skip+' keçildi.'+(ON()?'':'\nDİQQƏT: baza qoşulmayıb — suallar YALNIZ bu cihazda görünəcək.'))
+ }catch(e){alert('İdxal alınmadı: '+e.message)}}
 </script>
 </body>
 </html>
